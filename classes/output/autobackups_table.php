@@ -309,7 +309,8 @@ class autobackups_table extends \flexible_table {
      */
     private function filter_timemodified_helper($before, $after, $timemodified) {
         $found = true;
-        if (!empty($before)) { // Only if the before value is not empty.
+        // Only if the before value is not empty.
+        if (!empty($before)) {
             if ($before < $timemodified) {
                 $found = false;
             }

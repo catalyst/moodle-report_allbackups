@@ -46,7 +46,8 @@ if (empty($backupdest) && $currenttab == 'autobackup') {
 
 $context = context_system::instance();
 if (has_capability('report/allbackups:delete', $context)) {
-    if (!empty($deleteselected) || !empty($delete)) { // Delete action.
+    // Delete action.
+    if (!empty($deleteselected) || !empty($delete)) {
         if (empty($fileids)) {
             $fileids = [];
             // First time form submit - get list of ids from checkboxes or from single delete action.
