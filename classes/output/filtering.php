@@ -23,10 +23,12 @@
  */
 
 namespace report_allbackups\output;
+
 use report_allbackups\filters\coursecategoryfilter;
+
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->dirroot.'/user/filters/lib.php');
+require_once($CFG->dirroot . '/user/filters/lib.php');
 
 /**
  * Class filtering based on core user_filtering class, with extra filter for filename.
@@ -36,7 +38,6 @@ require_once($CFG->dirroot.'/user/filters/lib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class filtering extends \user_filtering {
-
     /**
      * Adds handling for custom fieldnames.
      * @param string $fieldname
@@ -51,12 +52,22 @@ class filtering extends \user_filtering {
             return new \user_filter_date('timecreated', get_string('date'), $advanced, 'f.timecreated');
         }
         if ($fieldname == 'filearea') {
-            return new \user_filter_simpleselect('filearea', get_string('filearea', 'report_allbackups'),
-                $advanced, 'f.filearea', $this->getfileareas());
+            return new \user_filter_simpleselect(
+                'filearea',
+                get_string('filearea', 'report_allbackups'),
+                $advanced,
+                'f.filearea',
+                $this->getfileareas()
+            );
         }
         if ($fieldname == 'coursecategory') {
-            return new coursecategoryfilter('coursecategory', get_string('coursecategory', 'report_allbackups'),
-                $advanced, 'c.category', \core_course_category::make_categories_list());
+            return new coursecategoryfilter(
+                'coursecategory',
+                get_string('coursecategory', 'report_allbackups'),
+                $advanced,
+                'c.category',
+                \core_course_category::make_categories_list()
+            );
         }
         return parent::get_field($fieldname, $advanced);
     }

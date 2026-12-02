@@ -21,6 +21,7 @@
  * @copyright  2020 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace report_allbackups\event;
 
 /**
@@ -31,7 +32,6 @@ namespace report_allbackups\event;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_deleted extends \core\event\base {
-
     /**
      * Init method.
      *

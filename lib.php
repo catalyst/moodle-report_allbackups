@@ -38,13 +38,15 @@
  * @throws moodle_exception
  * @throws require_login_exception
  */
-function report_allbackups_pluginfile($course,
-                           $cm,
-                           context $context,
-                           $filearea,
-                           $args,
-                           $forcedownload,
-                           array $options = array()) {
+function report_allbackups_pluginfile(
+    $course,
+    $cm,
+    context $context,
+    $filearea,
+    $args,
+    $forcedownload,
+    array $options = []
+) {
 
     if ($context->contextlevel != CONTEXT_SYSTEM) {
         return false;
@@ -70,12 +72,11 @@ function report_allbackups_pluginfile($course,
     if (pathinfo($filename, PATHINFO_EXTENSION) != 'mbz') {
         return false;
     }
-    $file = $backupdest .'/'. $filename;
+    $file = $backupdest . '/' . $filename;
     if (is_readable($file)) {
         $dontdie = ($options && isset($options['dontdie']));
-        send_file($file, $filename, null , 0, false, $forcedownload, '', $dontdie);
+        send_file($file, $filename, null, 0, false, $forcedownload, '', $dontdie);
     } else {
         send_file_not_found();
     }
 }
-

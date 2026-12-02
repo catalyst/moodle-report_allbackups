@@ -58,8 +58,8 @@ class autobackups_table extends \flexible_table {
         }
 
         // Define the list of columns to show.
-        $columns = array();
-        $headers = array();
+        $columns = [];
+        $headers = [];
 
         // Add selector column if not downloading report.
         if (!$this->is_downloading()) {
@@ -75,8 +75,8 @@ class autobackups_table extends \flexible_table {
 
             $headers[] = $OUTPUT->render($mastercheckbox);
         }
-        $columns = array_merge($columns, array('filename', 'size', 'timemodified'));
-        $headers = array_merge($headers, array(get_string('name'), get_string('size'), get_string('date')));
+        $columns = array_merge($columns, ['filename', 'size', 'timemodified']);
+        $headers = array_merge($headers, [get_string('name'), get_string('size'), get_string('date')]);
 
         // Add actions column if not downloading this report.
         if (!$this->is_downloading()) {
@@ -102,7 +102,7 @@ class autobackups_table extends \flexible_table {
     public function adddata($ufiltering) {
         global $SESSION;
 
-        $rows = array();
+        $rows = [];
         $backupdest = get_config('backup', 'backup_auto_destination');
         $directory = new RecursiveDirectoryIterator($backupdest);
         $iterator = new RecursiveIteratorIterator($directory);
@@ -169,17 +169,17 @@ class autobackups_table extends \flexible_table {
         $output = \html_writer::link($fileurl, get_string('download'));
 
         if (has_capability('moodle/restore:restorecourse', $context)) {
-            $params = array();
+            $params = [];
             $params['filename'] = $row->filename;
             $restoreurl = new moodle_url('/report/allbackups/restorehandler.php', $params);
 
-            $output .= ' | '. html_writer::link($restoreurl, get_string('restore'));
+            $output .= ' | ' . html_writer::link($restoreurl, get_string('restore'));
         }
 
         if (has_capability('report/allbackups:delete', $context)) {
-            $params = array('delete' => $row->filename, 'filename' => $row->filename, 'tab' => 'autobackup');
+            $params = ['delete' => $row->filename, 'filename' => $row->filename, 'tab' => 'autobackup'];
             $deleteurl = new moodle_url('/report/allbackups/index.php', $params);
-            $output .= ' | '. html_writer::link($deleteurl, get_string('delete'));
+            $output .= ' | ' . html_writer::link($deleteurl, get_string('delete'));
         }
         return $output;
     }
@@ -216,8 +216,8 @@ class autobackups_table extends \flexible_table {
             return '';
         }
         $options = [
-            'id' => 'item'.$row->filename,
-            'name' => 'item'.$row->filename,
+            'id' => 'item' . $row->filename,
+            'name' => 'item' . $row->filename,
             'value' => $row->filename,
         ];
         $itemcheckbox = new \core\output\checkbox_toggleall('items', false, $options);
@@ -309,7 +309,8 @@ class autobackups_table extends \flexible_table {
      */
     private function filter_timemodified_helper($before, $after, $timemodified) {
         $found = true;
-        if (!empty($before)) { // Only if the before value is not empty.
+        // Only if the before value is not empty.
+        if (!empty($before)) {
             if ($before < $timemodified) {
                 $found = false;
             }
