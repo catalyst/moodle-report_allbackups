@@ -38,7 +38,6 @@ require_once($CFG->libdir . '/tablelib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class allbackups_table extends \table_sql {
-
     /**
      * User id field.
      *
@@ -62,8 +61,8 @@ class allbackups_table extends \table_sql {
         }
 
         // Define the list of columns to show.
-        $columns = array();
-        $headers = array();
+        $columns = [];
+        $headers = [];
 
         // Add selector column if not downloading report.
         if (!$this->is_downloading()) {
@@ -80,13 +79,13 @@ class allbackups_table extends \table_sql {
             $headers[] = $OUTPUT->render($mastercheckbox);
         }
 
-        $columns = array_merge($columns, array('component', 'filearea', 'filename', 'filesize', 'fullname', 'timecreated'));
-        $headers = array_merge($headers, array(get_string('component', 'report_allbackups'),
+        $columns = array_merge($columns, ['component', 'filearea', 'filename', 'filesize', 'fullname', 'timecreated']);
+        $headers = array_merge($headers, [get_string('component', 'report_allbackups'),
                          get_string('filearea', 'report_allbackups'),
                          get_string('name'),
                          get_string('size'),
                          get_string('user'),
-                         get_string('date')));
+                         get_string('date')]);
 
         // Add actions column if not downloading this report.
         if (!$this->is_downloading()) {
@@ -112,8 +111,8 @@ class allbackups_table extends \table_sql {
             return '';
         }
         $options = [
-            'id' => 'item'.$row->id,
-            'name' => 'item'.$row->id,
+            'id' => 'item' . $row->id,
+            'name' => 'item' . $row->id,
             'value' => $row->id,
         ];
         $itemcheckbox = new \core\output\checkbox_toggleall('items', false, $options);
@@ -144,7 +143,7 @@ class allbackups_table extends \table_sql {
         $output = \html_writer::link($fileurl, get_string('download'));
 
         if (has_capability('moodle/restore:restorecourse', $context)) {
-            $params = array();
+            $params = [];
             $params['action'] = 'choosebackupfile';
             $params['filename'] = $row->filename;
             $params['filepath'] = $row->filepath;
@@ -155,13 +154,13 @@ class allbackups_table extends \table_sql {
             $params['itemid'] = $row->itemid;
             $restoreurl = new moodle_url('/backup/restorefile.php', $params);
 
-            $output .= ' | '. html_writer::link($restoreurl, get_string('restore'));
+            $output .= ' | ' . html_writer::link($restoreurl, get_string('restore'));
         }
 
         if (has_capability('report/allbackups:delete', $context)) {
-            $params = array('delete' => $row->id, 'filename' => $row->filename);
+            $params = ['delete' => $row->id, 'filename' => $row->filename];
             $deleteurl = new moodle_url('/report/allbackups/index.php', $params);
-            $output .= ' | '. html_writer::link($deleteurl, get_string('delete'));
+            $output .= ' | ' . html_writer::link($deleteurl, get_string('delete'));
         }
         return $output;
     }

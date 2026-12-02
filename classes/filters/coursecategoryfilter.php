@@ -47,8 +47,8 @@ class coursecategoryfilter extends \user_filter_simpleselect {
         $ids = $category->get_all_children_ids(); // Get all child course categories.
         $ids[] = $value; // Add parent id to this category as well.
 
-        list($insql, $courseparams) = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
+        [$insql, $courseparams] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
 
-        return array("$field $insql", $courseparams);
+        return ["$field $insql", $courseparams];
     }
 }

@@ -26,7 +26,7 @@ require_once('../../config.php');
 
 $filename = required_param('filename', PARAM_FILE);
 require_login();
-require_all_capabilities(array('report/allbackups:view', 'moodle/restore:restorecourse'), context_system::instance());
+require_all_capabilities(['report/allbackups:view', 'moodle/restore:restorecourse'], context_system::instance());
 
 // Create file based on filename.
 // Make sure backup dir is set.
@@ -51,7 +51,7 @@ if (is_readable($file)) {
     ];
     $storedfile = $fs->create_file_from_pathname($record, $file);
 
-    $params = array();
+    $params = [];
     $params['action'] = 'choosebackupfile';
     $params['filename'] = $filename;
     $params['filepath'] = '/';

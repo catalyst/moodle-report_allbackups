@@ -21,6 +21,7 @@
  * @copyright  2020 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use ZipStream\ZipStream;
 
 require_once('../../config.php');
@@ -36,7 +37,7 @@ $currenttab = optional_param('tab', 'core', PARAM_TEXT);
 // Records per page, defaults to 20, 0 means show all.
 $perpage = optional_param('perpage', 20, PARAM_INT);
 
-admin_externalpage_setup('reportallbackups', '', array('tab' => $currenttab), '', array('pagelayout' => 'report'));
+admin_externalpage_setup('reportallbackups', '', ['tab' => $currenttab], '', ['pagelayout' => 'report']);
 
 $backupdest = get_config('backup', 'backup_auto_destination');
 if (empty($backupdest) && $currenttab == 'autobackup') {
@@ -45,11 +46,9 @@ if (empty($backupdest) && $currenttab == 'autobackup') {
 
 $context = context_system::instance();
 if (has_capability('report/allbackups:delete', $context)) {
-
     if (!empty($deleteselected) || !empty($delete)) { // Delete action.
-
         if (empty($fileids)) {
-            $fileids = array();
+            $fileids = [];
             // First time form submit - get list of ids from checkboxes or from single delete action.
             if (!empty($delete)) {
                 // This is a single delete action.
@@ -73,11 +72,14 @@ if (has_capability('report/allbackups:delete', $context)) {
             }
             // Display confirmation box - are you really sure you want to delete this file?
             echo $OUTPUT->header();
-            $params = array('deleteselectedfiles' => 1, 'confirm' => 1, 'fileids' => implode(',', $fileids), 'tab' => $currenttab);
+            $params = ['deleteselectedfiles' => 1, 'confirm' => 1, 'fileids' => implode(',', $fileids), 'tab' => $currenttab];
             $deleteurl = new moodle_url($PAGE->url, $params);
             $numfiles = count($fileids);
-            echo $OUTPUT->confirm(get_string('areyousurebulk', 'report_allbackups', $numfiles),
-                $deleteurl, $CFG->wwwroot . '/report/allbackups/index.php');
+            echo $OUTPUT->confirm(
+                get_string('areyousurebulk', 'report_allbackups', $numfiles),
+                $deleteurl,
+                $CFG->wwwroot . '/report/allbackups/index.php'
+            );
 
             echo $OUTPUT->footer();
             exit;
@@ -88,14 +90,16 @@ if (has_capability('report/allbackups:delete', $context)) {
                 if ($currenttab == 'autobackup') {
                     // Check nothing weird passed in filename - protect against directory traversal etc.
                     // Check to make sure this is an mbz file.
-                    if ($id == clean_param($id, PARAM_FILE) &&
+                    if (
+                        $id == clean_param($id, PARAM_FILE) &&
                         pathinfo($id, PATHINFO_EXTENSION) == 'mbz' &&
-                        is_readable($backupdest .'/'. $id)) {
-                        unlink($backupdest .'/'. $id);
-                        $event = \report_allbackups\event\autobackup_deleted::create(array(
+                        is_readable($backupdest . '/' . $id)
+                    ) {
+                        unlink($backupdest . '/' . $id);
+                        $event = \report_allbackups\event\autobackup_deleted::create([
                             'context' => context_system::instance(),
                             'objectid' => null,
-                            'other' => array('filename' => $id)));
+                            'other' => ['filename' => $id]]);
                         $event->trigger();
                         $count++;
                     } else {
@@ -108,16 +112,15 @@ if (has_capability('report/allbackups:delete', $context)) {
                     // Make sure the file exists, and it is a backup file we are deleting.
                     if (!empty($file) && $fileext == 'mbz') {
                         $file->delete();
-                        $event = \report_allbackups\event\backup_deleted::create(array(
+                        $event = \report_allbackups\event\backup_deleted::create([
                             'context' => context::instance_by_id($file->get_contextid()),
                             'objectid' => $file->get_id(),
-                            'other' => array('filename' => $file->get_filename())));
+                            'other' => ['filename' => $file->get_filename()]]);
                         $event->trigger();
                         $count++;
                     } else {
                         \core\notification::add(get_string('couldnotdeletefile', 'report_allbackups', $id));
                     }
-
                 }
             }
             \core\notification::add(get_string('filesdeleted', 'report_allbackups', $count), \core\notification::SUCCESS);
@@ -128,8 +131,7 @@ if (has_capability('report/allbackups:delete', $context)) {
 // Triggers when "Download all select files" is clicked.
 if (!empty($downloadselected) && confirm_sesskey()) {
     if (empty($fileids)) {
-
-        $fileids = array();
+        $fileids = [];
         // Raise memory limit - each file is loaded in PHP memory, so this much be larger than the largest backup file.
         raise_memory_limit(MEMORY_HUGE);
 
@@ -156,12 +158,12 @@ if (!empty($downloadselected) && confirm_sesskey()) {
             // Check nothing weird passed in filename - protect against directory traversal etc.
             // Check to make sure this is an mbz file.
             foreach ($fileids as $filename) {
-
-                if ($filename == clean_param($filename, PARAM_FILE) &&
+                if (
+                    $filename == clean_param($filename, PARAM_FILE) &&
                     pathinfo($filename, PATHINFO_EXTENSION) == 'mbz' &&
-                    is_readable($backupdest .'/'. $filename)) {
-
-                        $file = $backupdest.'/'.$filename;
+                    is_readable($backupdest . '/' . $filename)
+                ) {
+                        $file = $backupdest . '/' . $filename;
                         $filecontents = file_get_contents($file, FILE_USE_INCLUDE_PATH);
                         $zip->addFile($filename, $filecontents);
                 } else {
@@ -179,7 +181,6 @@ if (!empty($downloadselected) && confirm_sesskey()) {
             // Check nothing weird passed in filename - protect against directory traversal etc.
             // Check to make sure this is an mbz file.
             foreach ($fileids as $id) {
-
                 // Translate the file id into file name / contents.
                 $fs = new file_storage();
                 $file = $fs->get_file_by_id((int)$id);
@@ -200,7 +201,7 @@ if (!empty($downloadselected) && confirm_sesskey()) {
 
 // Setup filter arrays for different tabs.
 if ($currenttab == 'autobackup') {
-    $filters = array('filename' => 0, 'timecreated' => 0);
+    $filters = ['filename' => 0, 'timecreated' => 0];
 } else {
     $filters = ['filename' => 0, 'realname' => 0, 'suspended' => 0, 'coursecategory' => 0, 'filearea' => 0, 'timecreated' => 0];
 }
@@ -221,13 +222,17 @@ if (!$table->is_downloading()) {
     echo $OUTPUT->header();
 
     if (!empty(get_config('backup', 'backup_auto_destination'))) {
-        $row = $tabs = array();
-        $row[] = new tabobject('core',
-            $CFG->wwwroot.'/report/allbackups',
-            get_string('standardbackups', 'report_allbackups'));
-        $row[] = new tabobject('autobackup',
-            $CFG->wwwroot.'/report/allbackups/index.php?tab=autobackup',
-            get_string('autobackup', 'report_allbackups'));
+        $row = $tabs = [];
+        $row[] = new tabobject(
+            'core',
+            $CFG->wwwroot . '/report/allbackups',
+            get_string('standardbackups', 'report_allbackups')
+        );
+        $row[] = new tabobject(
+            'autobackup',
+            $CFG->wwwroot . '/report/allbackups/index.php?tab=autobackup',
+            get_string('autobackup', 'report_allbackups')
+        );
         $tabs[] = $row;
         print_tabs($tabs, $currenttab);
     }
@@ -247,14 +252,14 @@ if (!$table->is_downloading()) {
         100 => 100,
         200 => 200,
         500 => 500,
-        0 => get_string('all')
+        0 => get_string('all'),
     ];
 
     echo '<form action="index.php" method="post" id="allbackupsform">';
     echo html_writer::start_div();
-    echo html_writer::tag('input', '', array('type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()));
-    echo html_writer::tag('input', '', array('type' => 'hidden', 'name' => 'returnto', 'value' => s($PAGE->url->out(false))));
-    echo html_writer::tag('input', '', array('type' => 'hidden', 'name' => 'tab', 'value' => $currenttab));
+    echo html_writer::tag('input', '', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+    echo html_writer::tag('input', '', ['type' => 'hidden', 'name' => 'returnto', 'value' => s($PAGE->url->out(false))]);
+    echo html_writer::tag('input', '', ['type' => 'hidden', 'name' => 'tab', 'value' => $currenttab]);
 } else {
     // Trigger downloaded event.
     $event = \report_allbackups\event\report_downloaded::create();
@@ -270,14 +275,14 @@ if ($currenttab == 'autobackup') {
     $table->adddata($ufiltering);
 } else {
     // Setup SQL query for standard backups.
-    list($extrasql, $params) = $ufiltering->get_sql_filter();
+    [$extrasql, $params] = $ufiltering->get_sql_filter();
     $fields = 'f.id, f.contextid, f.component, f.filearea, f.filename, f.userid, f.filesize, f.timecreated, f.filepath, f.itemid';
     $fields .= \core_user\fields::for_name()->get_sql('u')->selects;
 
     $from = '{files} f JOIN {user} u on u.id = f.userid';
     if (strpos($extrasql, 'c.category') !== false) {
         // Category filter included, Join with course table.
-        $from .= ' JOIN {context} cx ON cx.id = f.contextid AND cx.contextlevel = '.CONTEXT_COURSE .
+        $from .= ' JOIN {context} cx ON cx.id = f.contextid AND cx.contextlevel = ' . CONTEXT_COURSE .
                  ' JOIN {course} c ON c.id = cx.instanceid';
     }
     $config = get_config('report_allbackups');
@@ -290,7 +295,7 @@ if ($currenttab == 'autobackup') {
 
     $where = "f.mimetype = 'application/vnd.moodle.backup' AND f.component $insqlcomp AND f.filearea $insqlarea";
     if (!empty($extrasql)) {
-        $where .= " and ".$extrasql;
+        $where .= " and " . $extrasql;
     }
 
     $params = array_merge($params, $inparamscomp, $inparamsarea);
@@ -301,12 +306,12 @@ if ($currenttab == 'autobackup') {
 
 if (!$table->is_downloading()) {
     // Display delete and download buttons.
-    echo html_writer::tag('input', "", array('name' => 'deleteselectedfiles', 'type' => 'submit',
+    echo html_writer::tag('input', "", ['name' => 'deleteselectedfiles', 'type' => 'submit',
         'id' => 'deleteallselected', 'class' => 'btn btn-secondary',
-        'value' => get_string('deleteselectedfiles', 'report_allbackups')));
-    echo html_writer::tag('input', "", array('name' => 'downloadallselectedfiles', 'style' => 'margin: 10px', 'type' => 'submit',
+        'value' => get_string('deleteselectedfiles', 'report_allbackups')]);
+    echo html_writer::tag('input', "", ['name' => 'downloadallselectedfiles', 'style' => 'margin: 10px', 'type' => 'submit',
         'id' => 'downloadallselected', 'class' => 'btn btn-secondary',
-        'value' => get_string('downloadallselectedfiles', 'report_allbackups')));
+        'value' => get_string('downloadallselectedfiles', 'report_allbackups')]);
 
     echo html_writer::end_div();
     echo html_writer::end_tag('form');
